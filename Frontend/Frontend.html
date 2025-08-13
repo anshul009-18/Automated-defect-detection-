@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Defect AI | Dashboard</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS Variables for Theming */
+        :root {
+            --bg-primary: #f3f4f6;
+            --bg-secondary: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --border-color: #e5e7eb;
+            --accent-color: #14b8a6;
+            --accent-text: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border-color: #30363d;
+            --accent-color: #14b8a6;
+            --accent-text: #ffffff;
+        }
+
+        /* Base styles using variables */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        .card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        
+        .text-main { color: var(--text-primary); }
+        .text-sub { color: var(--text-secondary); }
+        .border-main { border-color: var(--border-color); }
+        .accent-bg { background-color: var(--accent-color); }
+        .accent-text { color: var(--accent-text); }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: #414a55; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-color); }
+    </style>
+</head>
+<body>
+
+    <div class="flex h-screen overflow-hidden">
+        <aside class="w-64 flex-shrink-0 card p-6 hidden md:flex flex-col justify-between border-t-0 border-b-0 border-l-0">
+            <div>
+                <h1 class="text-2xl font-bold text-main mb-12">Defect AI</h1>
+                <nav class="flex flex-col gap-4">
+                    <a href="#" class="flex items-center gap-3 p-3 rounded-lg text-main font-semibold accent-bg">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                        <span>Home/Upload</span>
+                    </a>
+                    <a href="#" class="flex items-center gap-3 p-3 hover:accent-bg/20 rounded-lg text-sub font-medium">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M18.7 8a6 6 0 0 0-8.4 0l-6.3 6.3a6 6 0 0 0 8.4 8.4l6.3-6.3a6 6 0 0 0-8.4-8.4Z"></path></svg>
+                        <span>Dashboard</span>
+                    </a>
+                </nav>
+            </div>
+            <div class="flex items-center justify-center">
+                 <label for="theme-toggle" class="flex items-center cursor-pointer">
+                    <span class="mr-3 text-sm font-medium text-sub">Light</span>
+                    <div class="relative">
+                        <input type="checkbox" id="theme-toggle" class="sr-only">
+                        <div class="block bg-gray-600 w-14 h-8 rounded-full"></div>
+                        <div class="dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition"></div>
+                    </div>
+                    <span class="ml-3 text-sm font-medium text-sub">Dark</span>
+                </label>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-4 md:p-6 lg:p-8 overflow-y-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+                <div class="card p-6 rounded-2xl h-96 flex flex-col xl:col-span-1">
+                    <h2 class="text-xl font-semibold text-main mb-4">Home // Upload</h2>
+                    <div id="drop-zone" class="flex-grow flex justify-center items-center rounded-lg border-2 border-dashed border-main hover:border-teal-500 transition-all cursor-pointer">
+                        <div id="upload-prompt" class="text-center text-sub">
+                            <svg class="w-16 h-16 mx-auto" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"></path><line x1="16" x2="22" y1="5" y2="5"></line><line x1="19" x2="19" y1="2" y2="8"></line><path d="m7 14 3-3 4 4 5-5"></path><circle cx="10" cy="9" r="2"></circle></svg>
+                            <p class="mt-2 font-medium">Drag & drop or click to upload</p>
+                        </div>
+                        <img id="image-preview" src="" alt="Image Preview" class="hidden h-full w-full object-contain rounded-lg"/>
+                    </div>
+                    <input type="file" id="file-input" class="hidden" accept="image/*">
+                </div>
+                
+                <div class="card p-6 rounded-2xl flex flex-col justify-between xl:col-span-1">
+                     <h2 class="text-xl font-semibold text-main mb-4">Defect Detection Results</h2>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center bg-teal-500/10 p-4 rounded-lg border border-teal-500/30">
+                            <div>
+                                <h3 class="font-bold text-teal-400">● Defective</h3>
+                                <p class="text-sm text-sub">Scratches detected on surface</p>
+                            </div>
+                            <button class="bg-teal-500/20 text-teal-400 px-4 py-2 rounded-lg text-sm font-semibold">Details</button>
+                        </div>
+                         <div class="flex justify-between items-center p-4 rounded-lg">
+                            <div>
+                                <h3 class="font-bold text-sub">● Non-Defective</h3>
+                                <p class="text-sm text-sub">No issues found on initial scan</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="w-full mt-6 accent-bg hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+                        UPLOAD NEW IMAGE
+                    </button>
+                </div>
+
+                <div class="card p-6 rounded-2xl xl:col-span-1">
+                    <h2 class="text-xl font-semibold text-main mb-4">Operational Impact</h2>
+                    <div id="downtime-chart"></div>
+                    <div class="grid grid-cols-3 gap-4 mt-4 text-center">
+                        <div>
+                            <p class="text-3xl font-bold text-red-500">13% ▼</p>
+                            <p class="text-sm text-sub">Efficiency Loss</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-bold text-orange-500">15% ▲</p>
+                            <p class="text-sm text-sub">Maintenance</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-bold text-main">3%</p>
+                            <p class="text-sm text-sub">Variance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card p-6 rounded-2xl md:col-span-2 xl:col-span-3">
+                    <h2 class="text-xl font-semibold text-main mb-4">Recommendations / Explainability</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-gray-500/10 p-4 rounded-lg text-center">
+                            <p class="text-sm text-sub">Severity Score</p>
+                            <p class="text-5xl font-extrabold text-teal-400 mt-2">21</p>
+                            <p class="text-xs text-green-400">1.8% ↑</p>
+                        </div>
+                         <div class="bg-gray-500/10 p-4 rounded-lg text-center">
+                            <p class="text-sm text-sub">Impact Radius</p>
+                            <p class="text-5xl font-extrabold text-teal-400 mt-2">5</p>
+                            <p class="text-xs text-sub">200%</p>
+                        </div>
+                         <div class="bg-gray-500/10 p-4 rounded-lg text-center">
+                            <p class="text-sm text-sub">Est. Downtime (Hrs)</p>
+                            <p class="text-5xl font-extrabold text-orange-500 mt-2">29</p>
+                            <p class="text-xs text-red-400">19.8% ↑</p>
+                        </div>
+                        <div class="bg-gray-500/10 p-4 rounded-lg text-center">
+                            <p class="text-sm text-sub">Confidence</p>
+                            <p class="text-5xl font-extrabold text-teal-400 mt-2">99</p>
+                            <p class="text-xs text-sub">97.0%</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // ===== THEME MANAGEMENT =====
+    const themeToggle = document.getElementById('theme-toggle');
+    const htmlEl = document.documentElement;
+
+    // Function to apply theme
+    const applyTheme = (theme) => {
+        htmlEl.setAttribute('data-theme', theme);
+        themeToggle.checked = theme === 'dark';
+        updateChartThemes(theme);
+    };
+
+    // Load saved theme from localStorage or use system preference
+    const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(savedTheme);
+
+    // Event listener for the toggle
+    themeToggle.addEventListener('change', () => {
+        const newTheme = themeToggle.checked ? 'dark' : 'light';
+        localStorage.setItem('theme', newTheme);
+        applyTheme(newTheme);
+    });
+    
+    // ===== IMAGE UPLOADER =====
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const uploadPrompt = document.getElementById('upload-prompt');
+    const imagePreview = document.getElementById('image-preview');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('border-teal-500'); });
+    dropZone.addEventListener('dragleave', e => { e.preventDefault(); dropZone.classList.remove('border-teal-500'); });
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropZone.classList.remove('border-teal-500');
+        handleFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFile(file) {
+        if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                imagePreview.src = e.target.result;
+                imagePreview.classList.remove('hidden');
+                uploadPrompt.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // ===== APEXCHARTS =====
+    let downtimeChart;
+    const getChartOptions = (theme) => ({
+        chart: {
+            type: 'area',
+            height: 160,
+            sparkline: { enabled: true },
+        },
+        series: [{ name: 'Downtime', data: [30, 40, 25, 50, 49, 21, 70, 51, 62, 80, 95, 100] }],
+        stroke: { curve: 'smooth', width: 2 },
+        fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.1, stops: [0, 100] }},
+        colors: ['#ef4444'],
+        tooltip: { theme: theme },
+    });
+    
+    downtimeChart = new ApexCharts(document.querySelector("#downtime-chart"), getChartOptions(savedTheme));
+    downtimeChart.render();
+
+    // Function to update chart themes
+    function updateChartThemes(theme) {
+        downtimeChart.updateOptions(getChartOptions(theme));
+    }
+});
+</script>
+
+</body>
+</html>
